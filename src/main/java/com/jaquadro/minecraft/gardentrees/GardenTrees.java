@@ -37,7 +37,11 @@ public class GardenTrees {
     public static final ModBlocks blocks = new ModBlocks();
     public static final ModItems items = new ModItems();
     public static final ModRecipes recipes = new ModRecipes();
-    public static final StrippedThinLogRegistry stripping = new StrippedThinLogRegistry();
+    /**
+     * 只在 Et Futurum 存在时才创建：StrippedThinLogRegistry 直接继承 EF 的 StrippedLogRegistry，
+     * 在这里无条件 new 会让整个模组在没有 EF 的环境下类初始化失败（NoClassDefFoundError）。
+     */
+    public static StrippedThinLogRegistry stripping;
 
     public static ConfigManager config;
 
@@ -60,7 +64,8 @@ public class GardenTrees {
         proxy.registerRenderers();
         integration.init();
         if (Loader.isModLoaded("etfuturum")) {
-            stripping.init();
+            stripping = new StrippedThinLogRegistry();
+            StrippedThinLogRegistry.init();
         }
 
         MinecraftForge.EVENT_BUS.register(new ForgeEventHandler());

@@ -34,7 +34,8 @@
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
 dependencies {
-    api("com.github.GTNewHorizons:NotEnoughItems:2.7.4-GTNH:dev")
+    // 与整合包实际使用的 NEI 2.9.18-GTNH 对齐，避免编译期用的是旧 API、运行时 NoSuchMethodError
+    api("com.github.GTNewHorizons:NotEnoughItems:2.9.18-GTNH:dev")
     api files("libs/+unimixins-all-1.7.10-0.1.22.jar")
 	api(deobfCurse('witchery-69673:2234410'))
     implementation "thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev"
@@ -45,8 +46,7 @@ dependencies {
     compileOnly files("libs/plantmegapack-4.15-1.7.10-1230.jar")
     runtimeOnlyNonPublishable('com.github.GTNewHorizons:waila:1.8.10:dev') {transitive=false}
     api files("libs/AgriCraft-1.7.10-1.5.0-api.jar")
-    api("com.github.GTNewHorizons:CodeChickenCore:1.4.0:dev")
-    api('com.github.GTNewHorizons:CodeChickenLib:1.2.1:dev') {
-        transitive = false
-    }
+    // CodeChickenCore 1.5.x 自带 CodeChickenLib（源码里也没有 codechicken.lib.* 的直接引用），
+    // 不再单独依赖 CodeChickenLib:1.2.1 —— 那个版本已从 GTNH maven 下架，会让工程直接构建失败。
+    api("com.github.GTNewHorizons:CodeChickenCore:1.5.2:dev")
 }

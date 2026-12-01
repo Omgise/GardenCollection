@@ -5,12 +5,15 @@ import net.minecraft.block.BlockCompressed;
 import net.minecraft.block.material.MapColor;
 import net.minecraftforge.oredict.OreDictionary;
 
+import org.apache.logging.log4j.Level;
+
 import com.jaquadro.minecraft.gardencore.core.ModCreativeTabs;
 import com.jaquadro.minecraft.gardenstuff.GardenStuff;
 import com.jaquadro.minecraft.gardenstuff.block.*;
 import com.jaquadro.minecraft.gardenstuff.block.tile.*;
 import com.jaquadro.minecraft.gardenstuff.item.*;
 
+import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.registry.GameData;
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -45,7 +48,7 @@ public class ModBlocks {
             .setHardness(5.0F)
             .setResistance(10.0F)
             .setStepSound(Block.soundTypeMetal);
-        stoneBlock = new BlockStoneType(makeName("stoneBlock"));
+        stoneBlock = isCharcoalBlockEnabled() ? new BlockStoneType(makeName("stoneBlock")) : null;
         fence = new BlockFence(makeName("fence"));
         bloomeryFurnace = new BlockBloomeryFurnace(makeName("bloomeryFurnace"));
         mossBrick = new BlockMossBrick(makeName("mossBrick"));
@@ -59,7 +62,11 @@ public class ModBlocks {
         GameRegistry.registerBlock(rootCover, "root_cover");
         GameRegistry.registerBlock(lantern, ItemLantern.class, "lantern");
         GameRegistry.registerBlock(metalBlock, "metal_block");
-        GameRegistry.registerBlock(stoneBlock, "stone_block");
+        if (stoneBlock != null) {
+            GameRegistry.registerBlock(stoneBlock, "stone_block");
+        } else {
+            FMLLog.log(GardenStuff.MOD_ID, Level.INFO, "enableCharcoalBlock=false, skipping Block of Charcoal");
+        }
         GameRegistry.registerBlock(fence, ItemFence.class, "fence");
         GameRegistry.registerBlock(bloomeryFurnace, "bloomery_furnace");
         GameRegistry.registerBlock(mossBrick, ItemMossBrick.class, "moss_brick");
@@ -74,9 +81,19 @@ public class ModBlocks {
         GameRegistry.registerTileEntity(TileEntityCandelabra.class, ModBlocks.getQualifiedName(candelabra));
 
         OreDictionary.registerOre("blockWroughtIron", metalBlock);
-        OreDictionary.registerOre("blockCharcoal", stoneBlock);
 
-        GameRegistry.registerFuelHandler(stoneBlock);
+        if (stoneBlock != null) {
+            OreDictionary.registerOre("blockCharcoal", stoneBlock);
+            GameRegistry.registerFuelHandler(stoneBlock);
+        }
+    }
+
+    /**
+     * 木炭块（Block of Charcoal）可以被配置关掉：Et Futurum / Railcraft 之类的模组也会加木炭块，
+     * 两边同时注册 {@code blockCharcoal} 会让合成和燃料行为打架。
+     */
+    private static boolean isCharcoalBlockEnabled() {
+        return GardenStuff.config == null || GardenStuff.config.enableCharcoalBlock;
     }
 
     public static String makeName(String name) {

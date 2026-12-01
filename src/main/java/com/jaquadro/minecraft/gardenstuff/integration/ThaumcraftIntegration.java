@@ -17,6 +17,9 @@ public class ThaumcraftIntegration {
         if (!Loader.isModLoaded(MOD_ID)) return;
 
         Block blockCandle = GameRegistry.findBlock(ThaumcraftIntegration.MOD_ID, "blockCandle");
+        // 模组在但方块找不到（改名/被禁用）时直接跳过，别让 ThaumcraftCandleSource 在构造里 NPE
+        if (blockCandle == null) return;
+
         ILanternSource candleSource = new ThaumcraftCandleSource(blockCandle);
 
         GardenAPI.instance()

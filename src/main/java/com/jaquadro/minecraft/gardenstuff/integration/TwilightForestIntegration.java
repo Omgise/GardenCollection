@@ -47,6 +47,8 @@ public class TwilightForestIntegration {
             if (GardenStuff.proxy instanceof ClientProxy) registerEntity();
 
             Block blockFirefly = GameRegistry.findBlock(MOD_ID, "tile.TFFirefly");
+            if (blockFirefly == null) return;
+
             ILanternSource fireflySource = new FireflyLanternSource(blockFirefly);
 
             GardenAPI.instance()

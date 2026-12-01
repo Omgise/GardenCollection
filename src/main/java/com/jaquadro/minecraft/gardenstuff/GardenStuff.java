@@ -1,5 +1,8 @@
 package com.jaquadro.minecraft.gardenstuff;
 
+import java.io.File;
+
+import com.jaquadro.minecraft.gardenstuff.config.ConfigManager;
 import com.jaquadro.minecraft.gardenstuff.core.*;
 import com.jaquadro.minecraft.gardenstuff.core.handlers.GuiHandler;
 
@@ -33,8 +36,12 @@ public class GardenStuff {
     public static final ModItems items = new ModItems();
     public static final ModRecipes recipes = new ModRecipes();
 
+    public static ConfigManager config;
+
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        config = new ConfigManager(new File(event.getModConfigurationDirectory(), "GardenStuff/" + MOD_ID + ".cfg"));
+
         blocks.init();
         items.init();
     }
